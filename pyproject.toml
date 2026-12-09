@@ -1,4 +1,0 @@
-[tool.vercel]
-entrypoint = "backend/app/main.py"
-[tool.vercel]
-entrypoint = "backend.app.main:app"
