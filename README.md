@@ -2,6 +2,8 @@
 
 VOICEBRIDGE is a privacy-first, AI-powered audio intelligence web application that transforms lengthy English audio recordings into structured, timestamped, searchable, and verifiable information inside a single private workspace—without ever asking users what they are using the platform for.
 
+**Live Application:** https://voicebridge-qrlt.onrender.com/ *(hosted on Render Free tier; allow ~30–60s on first load if spun down)*
+
 ---
 
 ## Core Capabilities
