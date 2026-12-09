@@ -15,6 +15,8 @@ import type {
 } from "../types";
 
 const TOKEN_KEY = "voicebridge_token";
+const API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL || "").replace(/\/$/, "");
+const apiUrl = (path: string) => `${API_BASE}/api${path}`;
 
 export function getStoredToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -38,7 +40,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     headers.set("Content-Type", "application/json");
   }
 
-  const res = await fetch(`/api${path}`, { ...init, headers });
+  const res = await fetch(apiUrl(path), { ...init, headers });
   if (!res.ok) {
     let message = `Request failed (${res.status})`;
     try {
@@ -106,7 +108,7 @@ export const api = {
   },
   audioUrl(id: string) {
     const token = getStoredToken();
-    return `/api/recordings/${id}/audio${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+    return `${apiUrl(`/recordings/${id}/audio`)}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
   },
   uploadRecordingWithProgress(
     formData: FormData,
@@ -114,7 +116,7 @@ export const api = {
   ): Promise<RecordingSummary> {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
-      xhr.open("POST", "/api/recordings/upload");
+      xhr.open("POST", apiUrl("/recordings/upload"));
       const token = getStoredToken();
       if (token) {
         xhr.setRequestHeader("Authorization", `Bearer ${token}`);
@@ -206,7 +208,7 @@ export const api = {
   },
   reportPdfUrl(reportId: string) {
     const token = getStoredToken();
-    return `/api/reports/${reportId}/pdf${token ? `?token=${encodeURIComponent(token)}` : ""}`;
+    return `${apiUrl(`/reports/${reportId}/pdf`)}${token ? `?token=${encodeURIComponent(token)}` : ""}`;
   },
   getSystemStatus() {
     return request<SystemStatus>("/settings/status");

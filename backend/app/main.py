@@ -1,9 +1,12 @@
 """FastAPI application entrypoint for VOICEBRIDGE."""
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import (
     analysis,
@@ -15,7 +18,7 @@ from app.api.routes import (
     transcripts,
     workspaces,
 )
-from app.core.config import get_settings
+from app.core.config import BACKEND_DIR, get_settings
 from app.core.logging import logger
 from app.db.base import Base
 from app.db.seed import seed_database
@@ -76,3 +79,20 @@ app.include_router(analysis.router, prefix="/api")
 app.include_router(search.router, prefix="/api")
 app.include_router(reports.router, prefix="/api")
 app.include_router(settings_routes.router, prefix="/api")
+
+
+# Serve built React SPA when frontend/dist exists (single-URL production deployments)
+_FRONTEND_DIST = (BACKEND_DIR.parent / "frontend" / "dist").resolve()
+if _FRONTEND_DIST.is_dir() and (_FRONTEND_DIST / "index.html").is_file():
+    _ASSETS_DIR = _FRONTEND_DIST / "assets"
+    if _ASSETS_DIR.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_ASSETS_DIR)), name="frontend-assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def serve_spa(full_path: str):
+        if full_path.startswith("api/") or full_path == "api":
+            raise HTTPException(status_code=404, detail="Not found.")
+        candidate = (_FRONTEND_DIST / full_path).resolve()
+        if candidate != _FRONTEND_DIST and _FRONTEND_DIST in candidate.parents and candidate.is_file():
+            return FileResponse(str(candidate))
+        return FileResponse(str(_FRONTEND_DIST / "index.html"))

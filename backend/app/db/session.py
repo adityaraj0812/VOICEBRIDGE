@@ -12,7 +12,7 @@ from app.core.config import get_settings
 
 def _build_engine() -> Engine:
     settings = get_settings()
-    url = settings.DATABASE_URL
+    url = settings.effective_database_url
     is_sqlite = url.startswith("sqlite")
     if is_sqlite and url.startswith("sqlite:///"):
         db_file = Path(url.removeprefix("sqlite:///"))

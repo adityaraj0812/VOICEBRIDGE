@@ -33,7 +33,8 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480
 
     # Database (SQLite MVP; PostgreSQL URL supported directly)
-    DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'storage' / 'voicebridge.db').as_posix()}"
+    # If DATABASE_URL is not overridden, places voicebridge.db inside LOCAL_STORAGE_DIR
+    DATABASE_URL: str = ""
 
     # Storage
     STORAGE_BACKEND: str = "local"
@@ -61,6 +62,13 @@ class Settings(BaseSettings):
     SMTP_FROM_EMAIL: str = ""
     OTP_EXPIRE_MINUTES: int = 10
     OTP_MAX_ATTEMPTS: int = 5
+    OTP_ALLOW_PREVIEW_WHEN_SMTP_UNCONFIGURED: bool = True
+
+    @property
+    def effective_database_url(self) -> str:
+        if self.DATABASE_URL and self.DATABASE_URL.strip():
+            return self.DATABASE_URL.strip()
+        return f"sqlite:///{(self.storage_root / 'voicebridge.db').as_posix()}"
 
     @property
     def cors_origins_list(self) -> List[str]:

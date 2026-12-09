@@ -31,7 +31,7 @@ def get_system_status(current_user: User = Depends(get_current_user)):
         "gemini_configured": settings.is_gemini_configured,
         "gemini_model": settings.GEMINI_MODEL,
         "smtp_configured": settings.is_smtp_configured,
-        "database_backend": "sqlite" if settings.DATABASE_URL.startswith("sqlite") else "postgresql",
+        "database_backend": "sqlite" if settings.effective_database_url.startswith("sqlite") else "postgresql",
         "storage_backend": settings.STORAGE_BACKEND,
         "encryption_at_rest_enabled": enc.enabled,
         "max_upload_size_mb": settings.MAX_UPLOAD_SIZE_MB,

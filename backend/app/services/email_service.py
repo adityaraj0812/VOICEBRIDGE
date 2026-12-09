@@ -53,7 +53,7 @@ def send_gmail_otp(to_email: str, otp_code: str, recipient_name: str = "") -> st
     """
     settings = get_settings()
     if not settings.is_smtp_configured:
-        if settings.APP_ENV.lower() == "development":
+        if settings.APP_ENV.lower() == "development" or settings.OTP_ALLOW_PREVIEW_WHEN_SMTP_UNCONFIGURED:
             logger.warning(
                 "SMTP_USER/SMTP_PASSWORD not configured; returning development_preview OTP for %s.",
                 to_email,

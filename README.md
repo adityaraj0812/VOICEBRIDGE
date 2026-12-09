@@ -220,7 +220,16 @@ npm run build
 
 ---
 
-## Production Migration Path
+## Production Migration & Live Deployment
+
+### Single-URL Docker Deployment (Render / Railway)
+
+The repository includes a multi-stage [Dockerfile](Dockerfile), [render.yaml](render.yaml), and [railway.json](railway.json) that build `frontend/dist` and serve both the React SPA and FastAPI `/api/*` backend (with `ffmpeg`) from a single live HTTPS URL:
+
+1. **Render**: Connect this GitHub repository as a **Blueprint** (`render.yaml`) or **Docker Web Service** and set `GEMINI_API_KEY` (and optional `SMTP_USER` / `SMTP_PASSWORD` for Gmail OTP delivery).
+2. **Railway**: Create a new project from this GitHub repository (auto-detects `Dockerfile` and `railway.json`), attach a persistent volume at `/app/backend/storage` if desired, and set `GEMINI_API_KEY`.
+
+### Production Storage & Database Scaling
 
 - **PostgreSQL**: Set `DATABASE_URL="postgresql+psycopg://user:password@host:5432/voicebridge"` in `backend/.env`. All ORM models use portable SQLAlchemy 2.0 column types (`String(36)` UUIDs and `JSON`).
 - **Cloud Object Storage**: Implement `CloudObjectStorageProvider` in `backend/app/core/storage.py` (AWS S3 or Google Cloud Storage signed URLs) and set `STORAGE_BACKEND="s3"`.

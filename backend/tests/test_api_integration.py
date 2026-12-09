@@ -312,6 +312,14 @@ def test_full_workflow_auth_gmail_otp_transcript_search_report_pdf():
         assert pdf_res.headers["content-type"] == "application/pdf"
         assert pdf_res.content.startswith(b"%PDF-")
 
+        # Verify single-URL SPA serving & API 404 isolation
+        spa_res = client.get("/")
+        assert spa_res.status_code == 200
+        assert "VOICEBRIDGE" in spa_res.text
+
+        missing_api = client.get("/api/nonexistent-endpoint")
+        assert missing_api.status_code == 404
+
         # Clean up uploaded recordings & temporary test user
         for rid in created_ids:
             del_res = client.delete(f"/api/recordings/{rid}?permanent=true", headers=headers)
