@@ -1,8 +1,8 @@
 # Stage 1: Build React + TypeScript + Tailwind frontend
-FROM node:22-alpine AS frontend-builder
+FROM node:22-slim AS frontend-builder
 WORKDIR /app/frontend
 COPY frontend/package*.json ./
-RUN npm ci
+RUN if [ -f package-lock.json ]; then npm ci --no-audit --no-fund; else npm install --no-audit --no-fund; fi
 COPY frontend/ ./
 RUN npm run build
 
@@ -28,4 +28,4 @@ COPY --from=frontend-builder /app/frontend/dist /app/frontend/dist
 RUN mkdir -p /app/backend/storage
 
 EXPOSE 8000
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
